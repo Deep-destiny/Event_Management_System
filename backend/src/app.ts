@@ -1,7 +1,12 @@
 import cors from 'cors';
 import express, { Express } from 'express';
 import helmet from 'helmet';
+import { env } from './config/env';
+import { AuthController } from './controllers/auth.controller';
 import { errorHandler } from './middleware/errorHandler';
+import { MongooseUserRepository } from './repositories/user.repository';
+import { createAuthRouter } from './routes/auth.routes';
+import { AuthService } from './services/auth.service';
 import { Clock, systemClock } from './utils/clock';
 
 export interface AppDependencies {
@@ -9,8 +14,10 @@ export interface AppDependencies {
 }
 
 /** Builds and configures the Express application without starting the HTTP server. */
-export function createApp(_deps: AppDependencies = {}): Express {
+export function createApp(deps: AppDependencies = {}): Express {
   const app = express();
+  const clock = deps.clock ?? systemClock;
+  void clock;
 
   app.use(helmet());
   app.use(cors());
@@ -20,8 +27,10 @@ export function createApp(_deps: AppDependencies = {}): Express {
     res.status(200).json({ status: 'ok' });
   });
 
-  // Ensure unused clock parameter stays ready for upcoming milestones
-  void (_deps.clock ?? systemClock);
+  const userRepo = new MongooseUserRepository();
+  const authService = new AuthService(userRepo, env.JWT_SECRET, env.JWT_EXPIRES_IN);
+  const authController = new AuthController(authService);
+  app.use('/api/auth', createAuthRouter(authController));
 
   app.use(errorHandler);
 
