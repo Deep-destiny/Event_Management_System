@@ -1,3 +1,4 @@
+import { ArrowRight, Ticket } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getErrorMessage } from '../api/client';
@@ -41,95 +42,113 @@ export default function Register() {
     }
   };
 
+  const inputClass =
+    'mt-1.5 w-full rounded-xl border-2 border-ink bg-paperwarm px-3.5 py-2.5 text-sm text-ink placeholder-ink/40 focus:outline-none focus:ring-2 focus:ring-coral dark:border-paper/80 dark:bg-ink dark:text-paper dark:placeholder-paper/40';
+
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-md items-center px-4 py-10">
-      <div className="w-full rounded-2xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-200/60 dark:border-slate-800 dark:bg-slate-900/80 dark:shadow-2xl dark:shadow-black/40 transition-colors">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-          Create your account
-        </h1>
-        <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
-          Join StagePass to reserve seats for concerts, conferences, sports, and theatre.
-        </p>
-
-        {error && (
-          <div
-            role="alert"
-            className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300"
-          >
-            {error}
+    <div className="mx-auto flex min-h-[calc(100vh-4.5rem)] max-w-md items-center px-4 py-10">
+      <div className="relative w-full">
+        <div className="absolute -right-3 -top-3 hidden h-full w-full rounded-3xl border-2 border-ink bg-mint sm:block" />
+        <div className="relative rounded-3xl border-2 border-ink bg-paperwarm p-7 shadow-pop dark:bg-ink dark:shadow-[6px_6px_0_0_#f7f7f2] sm:p-8">
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-2 font-display text-lg font-extrabold text-ink dark:text-paper">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink bg-coral">
+                <Ticket className="h-5 w-5 text-ink" strokeWidth={2.5} />
+              </span>
+              StagePass
+            </span>
+            <span className="kicker text-ink/50 dark:text-paper/50">#NEW&nbsp;PASS</span>
           </div>
-        )}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-          <div>
-            <label
-              htmlFor="register-name"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+          <div className="my-5 border-t-2 border-dashed border-ink/25 dark:border-paper/25" />
+
+          <h1 className="font-display text-2xl font-extrabold text-ink dark:text-paper">
+            Create your account
+          </h1>
+          <p className="mt-1.5 text-sm text-ink/60 dark:text-paper/60">
+            Join StagePass for concerts, conferences, sports and theatre.
+          </p>
+
+          {error && (
+            <div
+              role="alert"
+              className="mt-4 rounded-xl border-2 border-coraldeep bg-coral/15 px-4 py-3 text-sm font-medium text-coraldeep dark:text-coralsoft"
             >
-              Full Name
-            </label>
-            <input
-              id="register-name"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Jane Doe"
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500"
-            />
-          </div>
+              {error}
+            </div>
+          )}
 
-          <div>
-            <label
-              htmlFor="register-email"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+          <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
+            <div>
+              <label htmlFor="register-name" className="kicker block text-ink/60 dark:text-paper/60">
+                Full Name
+              </label>
+              <input
+                id="register-name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Jane Doe"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="register-email" className="kicker block text-ink/60 dark:text-paper/60">
+                Email
+              </label>
+              <input
+                id="register-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="register-password"
+                className="kicker block text-ink/60 dark:text-paper/60"
+              >
+                Password
+              </label>
+              <input
+                id="register-password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Minimum 6 characters"
+                className={inputClass}
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-ink bg-coral px-4 py-3 font-display text-sm font-extrabold text-ink shadow-popsm transition-all hover:-translate-y-0.5 hover:shadow-pop active:translate-y-0 active:shadow-none disabled:opacity-60 dark:border-paper"
             >
-              Email
-            </label>
-            <input
-              id="register-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500"
-            />
-          </div>
+              {submitting ? 'Creating account…' : 'Create Account'}
+              {!submitting && (
+                <ArrowRight
+                  className="h-4 w-4 transition-transform group-hover:translate-x-1"
+                  strokeWidth={2.5}
+                />
+              )}
+            </button>
+          </form>
 
-          <div>
-            <label
-              htmlFor="register-password"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+          <p className="mt-6 text-center text-sm text-ink/60 dark:text-paper/60">
+            Already have an account?{' '}
+            <Link
+              to="/login"
+              className="font-bold text-coraldeep underline decoration-2 underline-offset-2 hover:text-coral dark:text-coralsoft"
             >
-              Password
-            </label>
-            <input
-              id="register-password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 6 characters"
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 disabled:opacity-50 transition"
-          >
-            {submitting ? 'Creating account...' : 'Create Account'}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
-          Already have an account?{' '}
-          <Link
-            to="/login"
-            className="font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
-          >
-            Sign in
-          </Link>
-        </p>
+              Sign in
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

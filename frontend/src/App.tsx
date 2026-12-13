@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BackgroundDecor } from './components/BackgroundDecor';
 import { Navbar } from './components/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
@@ -11,7 +12,8 @@ import Register from './pages/Register';
 
 export function AppRoutes() {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+    <div className="relative isolate min-h-screen bg-paper bg-grain text-ink dark:bg-inkdeep dark:text-paper transition-colors duration-200">
+      <BackgroundDecor />
       <Navbar />
       <main>
         <Routes>

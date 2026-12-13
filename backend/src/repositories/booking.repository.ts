@@ -1,3 +1,4 @@
+import { Types } from 'mongoose';
 import { BookingDocument, BookingModel, BookingStatus } from '../models/booking.model';
 import { EventDocument } from '../models/event.model';
 
@@ -106,6 +107,23 @@ export class MongooseBookingRepository implements BookingRepository {
       { $set: { status: 'cancelled' } },
     ).exec();
     return result.modifiedCount;
+  }
+
+  /** Sums tickets of confirmed bookings per event. Events with no sales are omitted. */
+  async sumConfirmedTicketsByEventIds(eventIds: string[]): Promise<Record<string, number>> {
+    if (eventIds.length === 0) return {};
+
+    const rows = await BookingModel.aggregate<{ _id: Types.ObjectId; ticketsSold: number }>([
+      {
+        $match: {
+          event: { $in: eventIds.map((id) => new Types.ObjectId(id)) },
+          status: 'confirmed',
+        },
+      },
+      { $group: { _id: '$event', ticketsSold: { $sum: '$tickets' } } },
+    ]).exec();
+
+    return Object.fromEntries(rows.map((row) => [row._id.toString(), row.ticketsSold]));
   }
 
   private toRecord(doc: BookingDocument): BookingRecord {

@@ -1,3 +1,200 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Animatable angle for the burning border on popular event cards */
+@property --fire-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Manrope', system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Syne', system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background-color: #ff7049;
+    color: #19191e;
+  }
+}
+
+@layer components {
+  /* ---------- Fire: burning frame + glow behind a card ---------- */
+  .fire-ring,
+  .fire-glow {
+    position: absolute;
+    border-radius: 1.25rem;
+    background: conic-gradient(
+      from var(--fire-angle),
+      #ff3d00,
+      #ffb300,
+      #ff7049,
+      #ffe45c,
+      #ff5a1f,
+      #ff3d00
+    );
+    animation: fire-spin 2.8s linear infinite;
+  }
+
+  .fire-ring {
+    inset: -4px;
+  }
+
+  .fire-glow {
+    inset: -10px;
+    filter: blur(16px);
+    opacity: 0.7;
+    animation:
+      fire-spin 2.8s linear infinite,
+      fire-pulse 1.4s ease-in-out infinite;
+    transition: filter 0.2s;
+  }
+
+  .group:hover .fire-glow {
+    filter: blur(24px);
+  }
+
+  /* ---------- Fire: individual flame tongues ---------- */
+  .flame {
+    display: block;
+    transform-origin: 50% 100%;
+    animation: flame-dance var(--flame-speed, 0.9s) ease-in-out infinite;
+    animation-delay: var(--flame-delay, 0s);
+  }
+
+  .flame-core {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: flame-core 0.5s ease-in-out infinite;
+  }
+
+  .ember {
+    position: absolute;
+    height: 4px;
+    width: 4px;
+    border-radius: 9999px;
+    background: #ffb300;
+    box-shadow: 0 0 6px 1px #ff5a1f;
+    opacity: 0;
+    animation: ember-rise var(--ember-speed, 2.2s) ease-out infinite;
+    animation-delay: var(--ember-delay, 0s);
+  }
+}
+
+@layer utilities {
+  .kicker {
+    font-family: 'IBM Plex Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 0.7rem;
+    font-weight: 500;
+  }
+
+  .text-stroke {
+    -webkit-text-stroke: 1.5px #19191e;
+    color: transparent;
+  }
+
+  .dark .text-stroke {
+    -webkit-text-stroke: 1.5px #f7f7f2;
+  }
+
+  /* Faint paper grain so the cream never reads as flat */
+  .bg-grain {
+    background-image: radial-gradient(rgba(25, 25, 30, 0.05) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .dark .bg-grain {
+    background-image: radial-gradient(rgba(247, 247, 242, 0.05) 1px, transparent 1px);
+  }
+}
+
+@keyframes fire-spin {
+  to {
+    --fire-angle: 360deg;
+  }
+}
+
+@keyframes fire-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes flame-dance {
+  0%,
+  100% {
+    transform: scale(1, 1) rotate(-2deg);
+  }
+  25% {
+    transform: scale(0.92, 1.18) rotate(2deg);
+  }
+  50% {
+    transform: scale(1.06, 0.9) rotate(-3deg);
+  }
+  75% {
+    transform: scale(0.95, 1.12) rotate(3deg);
+  }
+}
+
+@keyframes flame-core {
+  0%,
+  100% {
+    transform: scale(1, 1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.85, 1.15);
+    opacity: 0.85;
+  }
+}
+
+@keyframes ember-rise {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--ember-x, 8px), -64px) scale(0.3);
+    opacity: 0;
+  }
+}
+
+/* Anyone who asks for less motion gets a still page: no fire, no floating art */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

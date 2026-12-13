@@ -21,6 +21,8 @@ export interface EventItem {
   startsAt: string;
   price: number;
   seatsAvailable: number;
+  /** Tickets held by confirmed bookings; the API sends it on event listings. */
+  ticketsSold?: number;
 }
 
 export interface EventSearchParams {

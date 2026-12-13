@@ -1,31 +1,28 @@
-import { Calendar, Flame, MapPin, Ticket } from 'lucide-react';
+import { Calendar, MapPin, Ticket, TrendingUp } from 'lucide-react';
+import { getCategoryTheme } from '../lib/categoryTheme';
+import { LOW_SEATS_THRESHOLD } from '../lib/popularity';
 import { EventItem } from '../types';
+import { FireFx, Flame } from './Flame';
 
 interface EventCardProps {
   event: EventItem;
   onBookClick: (event: EventItem) => void;
+  /** 1-based place among the best sellers, when this event made the podium. */
+  rank?: number;
 }
 
-const CATEGORY_STYLES: Record<string, string> = {
-  concert:
-    'bg-violet-100 text-violet-800 border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/30',
-  conference:
-    'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30',
-  sports:
-    'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
-  theatre:
-    'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
-};
-
-export function EventCard({ event, onBookClick }: EventCardProps) {
+export function EventCard({ event, onBookClick, rank }: EventCardProps) {
   const isStarted = new Date(event.startsAt).getTime() <= Date.now();
   const isSoldOut = event.seatsAvailable <= 0;
-  const isLowSeats = !isStarted && !isSoldOut && event.seatsAvailable <= 10;
+  const isLowSeats = !isStarted && !isSoldOut && event.seatsAvailable <= LOW_SEATS_THRESHOLD;
   const isDisabled = isStarted || isSoldOut;
+  const ticketsSold = event.ticketsSold ?? 0;
 
-  const badgeStyle =
-    CATEGORY_STYLES[event.category.toLowerCase()] ??
-    'bg-indigo-100 text-indigo-800 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30';
+  // Only cards you can still act on burn: a top seller, or one about to sell out.
+  const isOnFire = !isDisabled && (rank !== undefined || isLowSeats);
+
+  const theme = getCategoryTheme(event.category);
+  const { Art } = theme;
 
   const formattedDate = new Date(event.startsAt).toLocaleString(undefined, {
     dateStyle: 'medium',
@@ -39,71 +36,106 @@ export function EventCard({ event, onBookClick }: EventCardProps) {
   return (
     <article
       data-testid={`event-card-${event.id}`}
-      className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-xl hover:shadow-slate-200/70 dark:border-slate-800 dark:bg-slate-900/75 dark:shadow-lg dark:shadow-black/25 dark:hover:border-slate-700 transition-all duration-200"
+      data-on-fire={isOnFire}
+      className="group relative isolate flex transition-transform duration-200 hover:-translate-y-1"
     >
-      <div>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span
-              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${badgeStyle}`}
-            >
+      {isOnFire && <FireFx />}
+
+      <div
+        className={`flex w-full flex-col overflow-hidden rounded-2xl border-2 border-ink bg-paperwarm transition-shadow duration-200 dark:border-paper/80 dark:bg-ink ${
+          isOnFire
+            ? ''
+            : 'shadow-popsm group-hover:shadow-pop dark:shadow-[3px_3px_0_0_#f7f7f2] dark:group-hover:shadow-[5px_5px_0_0_#f7f7f2]'
+        }`}
+      >
+        {/* Poster header: category colour, print texture and matching art */}
+        <div
+          className={`relative h-24 overflow-hidden border-b-2 border-ink text-ink ${theme.block}`}
+          style={theme.pattern}
+        >
+          <Art
+            className={`absolute w-auto transition-transform duration-300 group-hover:scale-110 ${theme.artClass}`}
+          />
+
+          <div className="relative flex items-start justify-between gap-2 px-4 pt-3">
+            <span className="rounded-md border-2 border-ink bg-paperwarm px-2 py-0.5 font-display text-[11px] font-extrabold uppercase tracking-wide text-ink">
               {event.category}
             </span>
+            <span className="rounded-md bg-ink/85 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-paper">
+              {event.code}
+            </span>
+          </div>
+
+          {rank !== undefined && (
+            <span className="absolute bottom-2 left-4 inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-ink py-0.5 pl-1.5 pr-2.5 font-display text-[11px] font-extrabold uppercase tracking-wide text-sun">
+              <Flame className="-mt-2 h-5 w-3.5" speed={0.7} />#{rank} top seller
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-1 flex-col p-5">
+          <div className="flex items-start justify-between gap-2">
+            <h2 className="font-display text-lg font-extrabold leading-snug text-ink dark:text-paper">
+              {event.name}
+            </h2>
             {isLowSeats && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300">
-                <Flame className="h-3 w-3" />
-                Only {event.seatsAvailable} left
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border-2 border-ink bg-sun py-0.5 pl-1.5 pr-2 text-[11px] font-bold text-ink">
+                <Flame className="-mt-1.5 h-4 w-3" speed={0.6} />
+                {event.seatsAvailable} left
               </span>
             )}
           </div>
-          <span className="font-mono text-xs text-slate-500 dark:text-slate-400">{event.code}</span>
-        </div>
 
-        <h2 className="mt-3 text-lg font-bold text-slate-900 dark:text-white leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">
-          {event.name}
-        </h2>
-
-        <div className="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-300">
-          <p className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-slate-400 shrink-0" />
-            <span>{event.venue}</span>
-          </p>
-          <p className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-slate-400 shrink-0" />
-            <span>{formattedDate}</span>
-          </p>
-          <p className="flex items-center gap-2">
-            <Ticket className="h-4 w-4 text-slate-400 shrink-0" />
-            <span>
-              {isSoldOut ? (
-                <span className="text-rose-600 dark:text-rose-400 font-medium">No seats left</span>
-              ) : (
+          <div className="mb-5 mt-3 space-y-2 text-sm text-ink/70 dark:text-paper/70">
+            <p className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 shrink-0 text-coraldeep" strokeWidth={2.5} />
+              <span>{event.venue}</span>
+            </p>
+            <p className="flex items-center gap-2">
+              <Calendar className="h-4 w-4 shrink-0 text-coraldeep" strokeWidth={2.5} />
+              <span>{formattedDate}</span>
+            </p>
+            <p className="flex items-center gap-2">
+              <Ticket className="h-4 w-4 shrink-0 text-coraldeep" strokeWidth={2.5} />
+              <span>
+                {isSoldOut ? (
+                  <span className="font-semibold text-coraldeep">No seats left</span>
+                ) : (
+                  <span>
+                    <strong className="text-ink dark:text-paper">{event.seatsAvailable}</strong> seats
+                    available
+                  </span>
+                )}
+              </span>
+            </p>
+            {ticketsSold > 0 && (
+              <p className="flex items-center gap-2">
+                <TrendingUp className="h-4 w-4 shrink-0 text-coraldeep" strokeWidth={2.5} />
                 <span>
-                  <strong className="text-slate-900 dark:text-white">{event.seatsAvailable}</strong>{' '}
-                  seats available
+                  <strong className="text-ink dark:text-paper">{ticketsSold}</strong> sold
                 </span>
-              )}
-            </span>
-          </p>
-        </div>
-      </div>
+              </p>
+            )}
+          </div>
 
-      <div className="mt-5 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-4">
-        <div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Price per ticket</p>
-          <p className="text-xl font-bold text-slate-900 dark:text-white">
-            ${event.price.toFixed(2)}
-          </p>
-        </div>
+          <div className="mt-auto flex items-center justify-between border-t-2 border-dashed border-ink/25 pt-4 dark:border-paper/25">
+            <div>
+              <p className="kicker text-ink/50 dark:text-paper/50">Per ticket</p>
+              <p className="font-display text-2xl font-extrabold text-ink dark:text-paper">
+                ${event.price.toFixed(2)}
+              </p>
+            </div>
 
-        <button
-          type="button"
-          disabled={isDisabled}
-          onClick={() => onBookClick(event)}
-          className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-600/20 hover:bg-indigo-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none dark:disabled:bg-slate-800 dark:disabled:text-slate-500 transition"
-        >
-          {buttonLabel}
-        </button>
+            <button
+              type="button"
+              disabled={isDisabled}
+              onClick={() => onBookClick(event)}
+              className="rounded-xl border-2 border-ink bg-coral px-4 py-2 font-display text-sm font-extrabold text-ink shadow-popsm transition-all hover:-translate-y-0.5 hover:shadow-pop active:translate-y-0 active:shadow-none disabled:cursor-not-allowed disabled:border-ink/30 disabled:bg-paperalt disabled:text-ink/40 disabled:shadow-none dark:border-paper dark:disabled:border-paper/30 dark:disabled:bg-ink dark:disabled:text-paper/40"
+            >
+              {buttonLabel}
+            </button>
+          </div>
+        </div>
       </div>
     </article>
   );

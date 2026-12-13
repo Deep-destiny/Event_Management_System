@@ -17,28 +17,28 @@ export function Navbar() {
   };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `px-3 py-2 rounded-lg text-sm font-medium transition ${
+    `px-3 py-1.5 font-display text-sm font-bold transition ${
       isActive
-        ? 'bg-indigo-600/10 text-indigo-700 border border-indigo-500/30 dark:bg-indigo-500/20 dark:text-indigo-300'
-        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800/70'
+        ? 'text-ink underline decoration-coral decoration-[3px] underline-offset-[6px] dark:text-paper'
+        : 'text-ink/60 hover:text-ink dark:text-paper/60 dark:hover:text-paper'
     }`;
 
   const themeLabel = isDark ? 'Switch to light mode' : 'Switch to dark mode';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 dark:border-slate-800/80 dark:bg-slate-950/90 backdrop-blur transition-colors duration-200">
+    <header className="sticky top-0 z-40 border-b-2 border-ink bg-paper/90 backdrop-blur dark:border-paper/80 dark:bg-inkdeep/90 transition-colors duration-200">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
         <Link
           to="/"
-          className="flex items-center gap-2.5 text-slate-900 dark:text-white font-bold text-lg tracking-tight"
+          className="flex items-center gap-2.5 font-display text-xl font-extrabold tracking-tight text-ink dark:text-paper"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/25">
-            <Ticket className="h-5 w-5 text-white" />
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink bg-coral shadow-popsm dark:border-paper">
+            <Ticket className="h-5 w-5 text-ink" strokeWidth={2.5} />
           </span>
           <span>StagePass</span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-2">
+        <nav className="hidden md:flex items-center gap-1">
           {isAuthenticated ? (
             <>
               <NavLink to="/" end className={navLinkClass}>
@@ -74,25 +74,23 @@ export function Navbar() {
             aria-label={themeLabel}
             title={themeLabel}
             onClick={toggleTheme}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300 dark:hover:bg-slate-800 transition"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink bg-paperwarm text-ink shadow-popsm transition hover:-translate-y-0.5 dark:border-paper dark:bg-ink dark:text-sun"
           >
-            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4 text-indigo-600" />}
+            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4 text-iris" />}
           </button>
 
           {isAuthenticated && user && (
             <>
               <div className="text-right">
-                <p className="text-sm font-medium text-slate-800 dark:text-slate-200 leading-none">
+                <p className="font-display text-sm font-bold leading-none text-ink dark:text-paper">
                   {user.name}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 capitalize">
-                  {user.role}
-                </p>
+                <p className="kicker mt-1 text-ink/50 dark:text-paper/50">{user.role}</p>
               </div>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition"
+                className="rounded-lg border-2 border-ink bg-paperwarm px-3 py-1.5 font-display text-sm font-bold text-ink shadow-popsm transition hover:-translate-y-0.5 dark:border-paper dark:bg-ink dark:text-paper"
               >
                 Logout
               </button>
@@ -105,16 +103,16 @@ export function Navbar() {
             type="button"
             aria-label={`${themeLabel} mobile`}
             onClick={toggleTheme}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink bg-paperwarm text-ink dark:border-paper dark:bg-ink dark:text-sun"
           >
-            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4 text-indigo-600" />}
+            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4 text-iris" />}
           </button>
 
           <button
             type="button"
             aria-label="Toggle navigation menu"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="rounded-lg border-2 border-ink p-1.5 text-ink dark:border-paper dark:text-paper"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -122,7 +120,7 @@ export function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 px-4 py-3 space-y-2">
+        <div className="md:hidden border-t-2 border-ink bg-paper dark:border-paper/80 dark:bg-inkdeep px-4 py-3 space-y-2">
           {isAuthenticated ? (
             <>
               <NavLink to="/" end className={navLinkClass} onClick={() => setMobileOpen(false)}>
@@ -136,16 +134,14 @@ export function Navbar() {
                   Manage Events
                 </NavLink>
               )}
-              <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <span className="text-xs text-slate-500 dark:text-slate-400">
-                  Signed in as{' '}
-                  <strong className="text-slate-800 dark:text-slate-200">{user?.name}</strong> (
-                  {user?.role})
+              <div className="pt-2 border-t-2 border-dashed border-ink/25 dark:border-paper/25 flex items-center justify-between">
+                <span className="kicker text-ink/50 dark:text-paper/50">
+                  {user?.name} · {user?.role}
                 </span>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1 text-xs font-medium text-slate-700 dark:text-slate-200"
+                  className="rounded-lg border-2 border-ink px-3 py-1 font-display text-xs font-bold text-ink dark:border-paper dark:text-paper"
                 >
                   Logout
                 </button>

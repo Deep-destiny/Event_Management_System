@@ -13,6 +13,8 @@ export interface EventRecord {
   isDeleted: boolean;
   createdAt: Date;
   updatedAt: Date;
+  /** Tickets held by confirmed bookings. Only populated on listing/search results. */
+  ticketsSold?: number;
 }
 
 export interface CreateEventData {

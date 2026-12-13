@@ -12,12 +12,17 @@ export interface BookingCascadeCanceller {
   cancelConfirmedByEventId(eventId: string): Promise<number>;
 }
 
+export interface TicketSalesReader {
+  sumConfirmedTicketsByEventIds(eventIds: string[]): Promise<Record<string, number>>;
+}
+
 /** Handles event management, code uniqueness enforcement, and upcoming event queries. */
 export class EventService {
   constructor(
     private readonly eventRepo: EventRepository,
     private readonly bookingCanceller: BookingCascadeCanceller,
     private readonly clock: Clock,
+    private readonly salesReader?: TicketSalesReader,
   ) {}
 
   async createEvent(data: CreateEventData): Promise<EventRecord> {
@@ -57,11 +62,11 @@ export class EventService {
   }
 
   async listUpcomingEvents(): Promise<EventRecord[]> {
-    return this.eventRepo.findUpcoming(this.clock.now());
+    return this.withTicketSales(await this.eventRepo.findUpcoming(this.clock.now()));
   }
 
   async searchUpcomingEvents(filters: EventSearchFilters): Promise<EventRecord[]> {
-    return this.eventRepo.searchUpcoming(this.clock.now(), filters);
+    return this.withTicketSales(await this.eventRepo.searchUpcoming(this.clock.now(), filters));
   }
 
   async addSeats(id: string, seats: number): Promise<EventRecord> {
@@ -73,6 +78,13 @@ export class EventService {
       throw new NotFoundError('Event not found');
     }
     return updated;
+  }
+
+  /** Attaches ticketsSold (confirmed bookings only) so clients can rank best sellers. */
+  private async withTicketSales(events: EventRecord[]): Promise<EventRecord[]> {
+    if (!this.salesReader || events.length === 0) return events;
+    const sold = await this.salesReader.sumConfirmedTicketsByEventIds(events.map((e) => e.id));
+    return events.map((event) => ({ ...event, ticketsSold: sold[event.id] ?? 0 }));
   }
 
   private async ensureCodeIsUnique(code: string, excludeEventId?: string): Promise<void> {

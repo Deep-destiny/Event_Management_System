@@ -42,7 +42,7 @@ export function createApp(deps: AppDependencies = {}): Express {
   const eventRepo = new MongooseEventRepository();
   const bookingRepo = new MongooseBookingRepository();
 
-  const eventService = new EventService(eventRepo, bookingRepo, clock);
+  const eventService = new EventService(eventRepo, bookingRepo, clock, bookingRepo);
   const eventController = new EventController(eventService);
 
   const bookingService = new BookingService(bookingRepo, eventRepo, clock);
