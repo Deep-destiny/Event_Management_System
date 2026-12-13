@@ -5,7 +5,7 @@
 | Suite | Runner | Test Files / Suites | Tests | Status |
 | --- | --- | --- | --- | --- |
 | Backend (Unit + Integration) | Jest + ts-jest + Supertest + mongodb-memory-server | 11 passed | 54 passed | Passing |
-| Frontend (Component + MSW) | Vitest + React Testing Library + MSW | 4 passed | 11 passed | Passing |
+| Frontend (Component + MSW) | Vitest + React Testing Library + MSW | 5 passed | 15 passed | Passing |
 
 ## Backend Test Run & Coverage (`cd backend && npm test -- --coverage`)
 
@@ -76,13 +76,14 @@ Tests:       54 passed, 54 total
 
  RUN  v3.2.7 D:/EVENT_BOOKING_SYS/frontend
 
- ✓ src/tests/App.test.tsx (1 test) 191ms
- ✓ src/tests/Events.test.tsx (3 tests) 1037ms
- ✓ src/tests/BookingsAndAdmin.test.tsx (2 tests) 2051ms
- ✓ src/tests/Auth.test.tsx (5 tests) 2269ms
+ ✓ src/tests/App.test.tsx (1 test) 280ms
+ ✓ src/tests/Events.test.tsx (3 tests) 1452ms
+ ✓ src/tests/ThemeAndInteractive.test.tsx (4 tests) 1787ms
+ ✓ src/tests/BookingsAndAdmin.test.tsx (2 tests) 2335ms
+ ✓ src/tests/Auth.test.tsx (5 tests) 2652ms
 
- Test Files  4 passed (4)
-      Tests  11 passed (11)
+ Test Files  5 passed (5)
+      Tests  15 passed (15)
 ```
 
 ## Build Checks

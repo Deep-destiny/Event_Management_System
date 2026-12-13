@@ -17,8 +17,10 @@ A full-stack Event Ticket Booking System built using **Test-Driven Development (
   - Rejects non-integer, zero, negative, or string ticket counts without altering seat inventory, and rejects past/started events using an injectable clock (`src/utils/clock.ts`).
   - Stores a price snapshot (`totalPrice = price * tickets`) at booking time so later price edits do not mutate historical bookings.
   - Owner-only booking cancellation (`POST /api/bookings/:id/cancel`) before event start marks the booking `cancelled` atomically and restores seats.
-- **Responsive React SPA**:
-  - Login & Registration flows, upcoming events dashboard with multi-filter search, ticket booking modal with live price calculation, My Bookings with eligibility-guarded cancel buttons, and Admin Event Management console.
+- **Responsive React SPA (Dark & Light Mode)**:
+  - Persistent **Dark / Light theme toggle** (`ThemeContext` + Tailwind `darkMode: 'class'`) across desktop and mobile navigation.
+  - Login & Registration flows, upcoming events dashboard with quick category pills, client-side sorting, multi-filter search, and low-seat urgency badges.
+  - Interactive ticket booking modal with `+`/`-` stepper, `Escape` / backdrop dismissal, and live total calculation; My Bookings with status filter tabs (`All`, `Confirmed`, `Cancelled`) and eligibility-guarded cancel buttons; Admin Event Management console with live inventory summary and quick filter.
 
 ## Design Decisions Settled Early
 
@@ -120,7 +122,7 @@ Environment variables (`frontend/.env`):
 ## Test Report
 
 - **Backend**: `cd backend && npm test -- --coverage` — **11 test suites passed, 54 tests passed** (93.25% statements, 97.46% functions, 93.15% lines).
-- **Frontend**: `cd frontend && npm test` — **4 test files passed, 11 tests passed**.
+- **Frontend**: `cd frontend && npm test` — **5 test files passed, 15 tests passed**.
 - Full output and coverage table: [docs/test-report.md](docs/test-report.md).
 
 ## My AI Usage
