@@ -38,16 +38,18 @@ export default function Login() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-md items-center px-4 py-10">
-      <div className="w-full rounded-2xl border border-slate-800 bg-slate-900/80 p-8 shadow-2xl shadow-black/40">
-        <h1 className="text-2xl font-bold text-white tracking-tight">Welcome back</h1>
-        <p className="mt-1.5 text-sm text-slate-400">
+      <div className="w-full rounded-2xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-200/60 dark:border-slate-800 dark:bg-slate-900/80 dark:shadow-2xl dark:shadow-black/40 transition-colors">
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+          Welcome back
+        </h1>
+        <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
           Sign in to discover upcoming events and manage your passes.
         </p>
 
         {error && (
           <div
             role="alert"
-            className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
+            className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300"
           >
             {error}
           </div>
@@ -55,7 +57,10 @@ export default function Login() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
           <div>
-            <label htmlFor="login-email" className="block text-sm font-medium text-slate-300">
+            <label
+              htmlFor="login-email"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+            >
               Email
             </label>
             <input
@@ -64,12 +69,15 @@ export default function Login() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500"
             />
           </div>
 
           <div>
-            <label htmlFor="login-password" className="block text-sm font-medium text-slate-300">
+            <label
+              htmlFor="login-password"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+            >
               Password
             </label>
             <input
@@ -78,7 +86,7 @@ export default function Login() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500"
             />
           </div>
 
@@ -91,9 +99,12 @@ export default function Login() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-400">
+        <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
           New to StagePass?{' '}
-          <Link to="/register" className="font-medium text-indigo-400 hover:text-indigo-300">
+          <Link
+            to="/register"
+            className="font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
+          >
             Create an account
           </Link>
         </p>

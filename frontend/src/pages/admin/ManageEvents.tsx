@@ -1,5 +1,5 @@
-import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { getErrorMessage } from '../../api/client';
 import {
   addSeatsApi,
@@ -23,6 +23,7 @@ export default function ManageEvents() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
+  const [inventoryQuery, setInventoryQuery] = useState('');
 
   // Form state (used for both Create and Edit)
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -54,6 +55,22 @@ export default function ManageEvents() {
   useEffect(() => {
     void loadEvents();
   }, [loadEvents]);
+
+  const totalSeats = useMemo(
+    () => events.reduce((sum, evt) => sum + evt.seatsAvailable, 0),
+    [events],
+  );
+
+  const visibleEvents = useMemo(() => {
+    const q = inventoryQuery.trim().toLowerCase();
+    if (!q) return events;
+    return events.filter(
+      (evt) =>
+        evt.name.toLowerCase().includes(q) ||
+        evt.code.toLowerCase().includes(q) ||
+        evt.venue.toLowerCase().includes(q),
+    );
+  }, [events, inventoryQuery]);
 
   const resetForm = () => {
     setEditingId(null);
@@ -149,19 +166,41 @@ export default function ManageEvents() {
     }
   };
 
+  const inputClass =
+    'mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500';
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold text-white tracking-tight">Manage Events</h1>
-        <p className="mt-1 text-sm text-slate-400">
-          Create new events, edit details, add seat inventory, or cancel events.
-        </p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
+            Manage Events
+          </h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            Create new events, edit details, add seat inventory, or cancel events.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="rounded-xl border border-slate-200 bg-white px-4 py-2 shadow-sm dark:border-slate-800 dark:bg-slate-900/75">
+            <p className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Upcoming
+            </p>
+            <p className="text-lg font-bold text-slate-900 dark:text-white">{events.length}</p>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white px-4 py-2 shadow-sm dark:border-slate-800 dark:bg-slate-900/75">
+            <p className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Open Seats
+            </p>
+            <p className="text-lg font-bold text-indigo-600 dark:text-indigo-400">{totalSeats}</p>
+          </div>
+        </div>
       </div>
 
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
+          className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300"
         >
           {error}
         </div>
@@ -170,7 +209,7 @@ export default function ManageEvents() {
       {statusMessage && (
         <div
           role="status"
-          className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300"
+          className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-300"
         >
           {statusMessage}
         </div>
@@ -178,17 +217,17 @@ export default function ManageEvents() {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-slate-800 bg-slate-900/75 p-6 shadow-xl shadow-black/25 space-y-4"
+        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/75 dark:shadow-xl dark:shadow-black/25 space-y-4 transition-colors"
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
             {editingId ? 'Edit Event' : 'Create New Event'}
           </h2>
           {editingId && (
             <button
               type="button"
               onClick={resetForm}
-              className="text-xs font-medium text-slate-400 hover:text-white underline"
+              className="text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white underline"
             >
               Cancel Edit
             </button>
@@ -197,7 +236,10 @@ export default function ManageEvents() {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label htmlFor="admin-code" className="block text-xs font-medium text-slate-300">
+            <label
+              htmlFor="admin-code"
+              className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+            >
               Event Code
             </label>
             <input
@@ -206,12 +248,15 @@ export default function ManageEvents() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="CONF-2027"
-              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </div>
 
           <div>
-            <label htmlFor="admin-name" className="block text-xs font-medium text-slate-300">
+            <label
+              htmlFor="admin-name"
+              className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+            >
               Event Name
             </label>
             <input
@@ -220,12 +265,15 @@ export default function ManageEvents() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Midnight Symphony"
-              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </div>
 
           <div>
-            <label htmlFor="admin-venue" className="block text-xs font-medium text-slate-300">
+            <label
+              htmlFor="admin-venue"
+              className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+            >
               Venue
             </label>
             <input
@@ -234,19 +282,22 @@ export default function ManageEvents() {
               value={venue}
               onChange={(e) => setVenue(e.target.value)}
               placeholder="Grand Opera House"
-              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </div>
 
           <div>
-            <label htmlFor="admin-category" className="block text-xs font-medium text-slate-300">
+            <label
+              htmlFor="admin-category"
+              className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+            >
               Category
             </label>
             <select
               id="admin-category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -257,7 +308,10 @@ export default function ManageEvents() {
           </div>
 
           <div>
-            <label htmlFor="admin-starts-at" className="block text-xs font-medium text-slate-300">
+            <label
+              htmlFor="admin-starts-at"
+              className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+            >
               Date & Time
             </label>
             <input
@@ -265,12 +319,15 @@ export default function ManageEvents() {
               type="datetime-local"
               value={startsAt}
               onChange={(e) => setStartsAt(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white [color-scheme:dark] focus:border-indigo-500 focus:outline-none"
+              className={`${inputClass} dark:[color-scheme:dark]`}
             />
           </div>
 
           <div>
-            <label htmlFor="admin-price" className="block text-xs font-medium text-slate-300">
+            <label
+              htmlFor="admin-price"
+              className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+            >
               Ticket Price ($)
             </label>
             <input
@@ -280,12 +337,15 @@ export default function ManageEvents() {
               step="0.01"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </div>
 
           <div>
-            <label htmlFor="admin-seats" className="block text-xs font-medium text-slate-300">
+            <label
+              htmlFor="admin-seats"
+              className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+            >
               Initial Seats
             </label>
             <input
@@ -295,7 +355,7 @@ export default function ManageEvents() {
               step="1"
               value={seatsAvailable}
               onChange={(e) => setSeatsAvailable(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </div>
 
@@ -313,35 +373,59 @@ export default function ManageEvents() {
       </form>
 
       <div className="space-y-3">
-        <h2 className="text-lg font-semibold text-white">Upcoming Events Inventory</h2>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+            Upcoming Events Inventory
+          </h2>
+          <div className="relative w-full sm:w-64">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <input
+              type="text"
+              aria-label="Filter inventory"
+              value={inventoryQuery}
+              onChange={(e) => setInventoryQuery(e.target.value)}
+              placeholder="Quick filter inventory..."
+              className="w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 py-1.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder-slate-500"
+            />
+          </div>
+        </div>
 
-        {loading && <p className="text-sm text-slate-400">Loading events...</p>}
+        {loading && <p className="text-sm text-slate-500 dark:text-slate-400">Loading events...</p>}
 
-        {!loading && events.length === 0 && (
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-8 text-center text-sm text-slate-400">
-            No upcoming events available. Create one above.
+        {!loading && visibleEvents.length === 0 && (
+          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-400">
+            No upcoming events match your inventory view.
           </div>
         )}
 
-        {!loading && events.length > 0 && (
+        {!loading && visibleEvents.length > 0 && (
           <div className="space-y-3">
-            {events.map((event) => (
+            {visibleEvents.map((event) => (
               <div
                 key={event.id}
                 data-testid={`admin-event-row-${event.id}`}
-                className="flex flex-col gap-4 rounded-2xl border border-slate-800 bg-slate-900/75 p-4 lg:flex-row lg:items-center lg:justify-between"
+                className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between dark:border-slate-800 dark:bg-slate-900/75 transition"
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs text-indigo-400">{event.code}</span>
-                    <span className="text-xs text-slate-500">•</span>
-                    <span className="text-xs capitalize text-slate-400">{event.category}</span>
+                    <span className="font-mono text-xs text-indigo-600 dark:text-indigo-400">
+                      {event.code}
+                    </span>
+                    <span className="text-xs text-slate-400 dark:text-slate-500">•</span>
+                    <span className="text-xs capitalize text-slate-500 dark:text-slate-400">
+                      {event.category}
+                    </span>
                   </div>
-                  <h3 className="text-base font-bold text-white">{event.name}</h3>
-                  <p className="text-sm text-slate-400">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                    {event.name}
+                  </h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-400">
                     {event.venue} • {new Date(event.startsAt).toLocaleString()} • $
                     {event.price.toFixed(2)} •{' '}
-                    <strong className="text-slate-200">{event.seatsAvailable}</strong> seats left
+                    <strong className="text-slate-900 dark:text-slate-200">
+                      {event.seatsAvailable}
+                    </strong>{' '}
+                    seats left
                   </p>
                 </div>
 
@@ -357,12 +441,12 @@ export default function ManageEvents() {
                       onChange={(e) =>
                         setSeatAdditions((prev) => ({ ...prev, [event.id]: e.target.value }))
                       }
-                      className="w-20 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                      className="w-20 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                     />
                     <button
                       type="button"
                       onClick={() => handleAddSeats(event.id)}
-                      className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 transition"
+                      className="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20 transition"
                     >
                       Add
                     </button>
@@ -371,7 +455,7 @@ export default function ManageEvents() {
                   <button
                     type="button"
                     onClick={() => startEdit(event)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 transition"
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800 transition"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                     Edit
@@ -380,7 +464,7 @@ export default function ManageEvents() {
                   <button
                     type="button"
                     onClick={() => handleDelete(event)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-500/20 transition"
+                    className="inline-flex items-center gap-1 rounded-xl border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Delete

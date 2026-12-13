@@ -41,36 +41,45 @@ export function SearchFilters({ onApply }: SearchFiltersProps) {
     onApply({});
   };
 
+  const inputClass =
+    'mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500';
+
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:p-5 shadow-xl shadow-black/20"
+      className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/70 dark:shadow-xl dark:shadow-black/20 transition-colors"
     >
-      <div className="flex items-center gap-2 text-sm font-semibold text-slate-200 mb-4">
-        <SlidersHorizontal className="h-4 w-4 text-indigo-400" />
+      <div className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-200 mb-4">
+        <SlidersHorizontal className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
         <span>Search & Filter Events</span>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <label htmlFor="filter-name" className="block text-xs font-medium text-slate-400">
+          <label
+            htmlFor="filter-name"
+            className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+          >
             Event Name
           </label>
           <div className="relative mt-1">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-slate-500" />
             <input
               id="filter-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Symphony, Summit..."
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="filter-venue" className="block text-xs font-medium text-slate-400">
+          <label
+            htmlFor="filter-venue"
+            className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+          >
             Venue
           </label>
           <input
@@ -79,19 +88,22 @@ export function SearchFilters({ onApply }: SearchFiltersProps) {
             value={venue}
             onChange={(e) => setVenue(e.target.value)}
             placeholder="Opera House, Stadium..."
-            className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+            className={inputClass}
           />
         </div>
 
         <div>
-          <label htmlFor="filter-category" className="block text-xs font-medium text-slate-400">
+          <label
+            htmlFor="filter-category"
+            className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+          >
             Category
           </label>
           <select
             id="filter-category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+            className={inputClass}
           >
             <option value="">All Categories</option>
             {CATEGORIES.map((cat) => (
@@ -104,7 +116,10 @@ export function SearchFilters({ onApply }: SearchFiltersProps) {
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label htmlFor="filter-min-price" className="block text-xs font-medium text-slate-400">
+            <label
+              htmlFor="filter-min-price"
+              className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+            >
               Min ($)
             </label>
             <input
@@ -114,11 +129,14 @@ export function SearchFilters({ onApply }: SearchFiltersProps) {
               value={minPrice}
               onChange={(e) => setMinPrice(e.target.value)}
               placeholder="0"
-              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </div>
           <div>
-            <label htmlFor="filter-max-price" className="block text-xs font-medium text-slate-400">
+            <label
+              htmlFor="filter-max-price"
+              className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+            >
               Max ($)
             </label>
             <input
@@ -128,13 +146,16 @@ export function SearchFilters({ onApply }: SearchFiltersProps) {
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
               placeholder="500"
-              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className={inputClass}
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="filter-from-date" className="block text-xs font-medium text-slate-400">
+          <label
+            htmlFor="filter-from-date"
+            className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+          >
             From Date
           </label>
           <input
@@ -142,12 +163,15 @@ export function SearchFilters({ onApply }: SearchFiltersProps) {
             type="date"
             value={fromDate}
             onChange={(e) => setFromDate(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white [color-scheme:dark] focus:border-indigo-500 focus:outline-none"
+            className={`${inputClass} dark:[color-scheme:dark]`}
           />
         </div>
 
         <div>
-          <label htmlFor="filter-to-date" className="block text-xs font-medium text-slate-400">
+          <label
+            htmlFor="filter-to-date"
+            className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+          >
             To Date
           </label>
           <input
@@ -155,7 +179,7 @@ export function SearchFilters({ onApply }: SearchFiltersProps) {
             type="date"
             value={toDate}
             onChange={(e) => setToDate(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white [color-scheme:dark] focus:border-indigo-500 focus:outline-none"
+            className={`${inputClass} dark:[color-scheme:dark]`}
           />
         </div>
 
@@ -163,7 +187,7 @@ export function SearchFilters({ onApply }: SearchFiltersProps) {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 transition"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 transition"
           >
             <X className="h-4 w-4" />
             Reset

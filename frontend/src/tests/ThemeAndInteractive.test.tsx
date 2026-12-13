@@ -68,13 +68,13 @@ describe('Dark/Light Theme & Interactive UI', () => {
 
     expect(document.documentElement.classList.contains('dark')).toBe(true);
 
-    const toggleBtn = screen.getByRole('button', { name: /switch to light mode/i });
+    const toggleBtn = screen.getByRole('button', { name: /^switch to light mode$/i });
     await user.click(toggleBtn);
 
     expect(document.documentElement.classList.contains('dark')).toBe(false);
     expect(localStorage.getItem('stagepass_theme')).toBe('light');
 
-    const backToDark = screen.getByRole('button', { name: /switch to dark mode/i });
+    const backToDark = screen.getByRole('button', { name: /^switch to dark mode$/i });
     await user.click(backToDark);
 
     expect(document.documentElement.classList.contains('dark')).toBe(true);
