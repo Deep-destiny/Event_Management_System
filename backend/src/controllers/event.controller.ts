@@ -58,4 +58,13 @@ export class EventController {
       next(err);
     }
   };
+
+  addSeats = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const updated = await this.eventService.addSeats(String(req.params.id), req.body.seats);
+      res.status(200).json(updated);
+    } catch (err) {
+      next(err);
+    }
+  };
 }

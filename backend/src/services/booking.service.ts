@@ -1,4 +1,9 @@
-import { ConflictError, NotFoundError, ValidationError } from '../errors/AppError';
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from '../errors/AppError';
 import {
   BookingRecord,
   BookingRepository,
@@ -7,7 +12,7 @@ import {
 import { EventRepository } from '../repositories/event.repository';
 import { Clock } from '../utils/clock';
 
-/** Handles ticket booking and user booking retrieval. */
+/** Handles ticket booking, cancellation, and user booking retrieval. */
 export class BookingService {
   constructor(
     private readonly bookingRepo: BookingRepository,
@@ -45,6 +50,37 @@ export class BookingService {
       bookedAt: now,
       status: 'confirmed',
     });
+  }
+
+  async cancelBooking(userId: string, bookingId: string): Promise<BookingRecord> {
+    const booking = await this.bookingRepo.findById(bookingId);
+    if (!booking) {
+      throw new NotFoundError('Booking not found');
+    }
+    if (booking.userId !== userId) {
+      throw new ForbiddenError('You can only cancel your own bookings');
+    }
+    if (booking.status === 'cancelled') {
+      throw new ConflictError('Booking is already cancelled');
+    }
+
+    const event = await this.eventRepo.findById(booking.eventId);
+    if (!event) {
+      throw new NotFoundError('Event not found');
+    }
+
+    if (event.startsAt.getTime() <= this.clock.now().getTime()) {
+      throw new ValidationError('Cannot cancel a booking after the event has started');
+    }
+
+    // Atomic status transition ensures seats are restored at most once under concurrent cancels.
+    const cancelled = await this.bookingRepo.markCancelledAtomically(bookingId, userId);
+    if (!cancelled) {
+      throw new ConflictError('Booking is already cancelled');
+    }
+
+    await this.eventRepo.incrementSeats(booking.eventId, booking.tickets);
+    return cancelled;
   }
 
   async getUserBookings(userId: string): Promise<BookingWithEventRecord[]> {

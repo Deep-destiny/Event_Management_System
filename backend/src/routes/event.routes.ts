@@ -25,6 +25,13 @@ const bookTicketsSchema = z.object({
     .min(1, 'tickets must be at least 1'),
 });
 
+const addSeatsSchema = z.object({
+  seats: z
+    .number({ invalid_type_error: 'seats must be a number' })
+    .int('seats must be a whole number')
+    .min(1, 'seats must be at least 1'),
+});
+
 const optionalDate = z
   .string()
   .trim()
@@ -69,6 +76,7 @@ export function createEventRouter(
   router.put('/:id', authorizeAdmin, validateBody(updateEventSchema), controller.update);
   router.delete('/:id', authorizeAdmin, controller.remove);
   router.post('/:id/book', validateBody(bookTicketsSchema), bookingController.book);
+  router.post('/:id/add-seats', authorizeAdmin, validateBody(addSeatsSchema), controller.addSeats);
 
   return router;
 }
