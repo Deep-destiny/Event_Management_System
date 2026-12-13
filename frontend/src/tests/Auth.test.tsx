@@ -70,7 +70,8 @@ describe('Frontend Auth & Protected Routes (M8)', () => {
     await waitFor(() => {
       expect(localStorage.getItem('stagepass_token')).toBe('jwt-token-123');
     });
-    expect(await screen.findByText(/upcoming events/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /upcoming events/i })).toBeInTheDocument();
+    expect(await screen.findByText(/no upcoming events found/i)).toBeInTheDocument();
   });
 
   it('registers a new user and stores token', async () => {
@@ -98,7 +99,8 @@ describe('Frontend Auth & Protected Routes (M8)', () => {
     await waitFor(() => {
       expect(localStorage.getItem('stagepass_token')).toBe('jwt-reg-456');
     });
-    expect(await screen.findByText(/upcoming events/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /upcoming events/i })).toBeInTheDocument();
+    expect(await screen.findByText(/no upcoming events found/i)).toBeInTheDocument();
   });
 
   it('prevents non-admin users from accessing /admin/events', async () => {
@@ -110,6 +112,7 @@ describe('Frontend Auth & Protected Routes (M8)', () => {
     server.use(http.get(`${API_URL}/events`, () => HttpResponse.json([])));
 
     renderWithAuth(['/admin/events']);
-    expect(await screen.findByText(/upcoming events/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /upcoming events/i })).toBeInTheDocument();
+    expect(await screen.findByText(/no upcoming events found/i)).toBeInTheDocument();
   });
 });
