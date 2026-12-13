@@ -27,31 +27,9 @@ export class EventController {
     }
   };
 
-  search = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  search = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const filters: EventSearchFilters = {};
-      if (typeof req.query.name === 'string' && req.query.name.trim()) {
-        filters.name = req.query.name;
-      }
-      if (typeof req.query.venue === 'string' && req.query.venue.trim()) {
-        filters.venue = req.query.venue;
-      }
-      if (typeof req.query.category === 'string' && req.query.category.trim()) {
-        filters.category = req.query.category;
-      }
-      if (typeof req.query.fromDate === 'string' && req.query.fromDate.trim()) {
-        filters.fromDate = new Date(req.query.fromDate);
-      }
-      if (typeof req.query.toDate === 'string' && req.query.toDate.trim()) {
-        filters.toDate = new Date(req.query.toDate);
-      }
-      if (typeof req.query.minPrice === 'string' && req.query.minPrice.trim() !== '') {
-        filters.minPrice = Number(req.query.minPrice);
-      }
-      if (typeof req.query.maxPrice === 'string' && req.query.maxPrice.trim() !== '') {
-        filters.maxPrice = Number(req.query.maxPrice);
-      }
-
+      const filters = (res.locals.query ?? {}) as EventSearchFilters;
       const events = await this.eventService.searchUpcomingEvents(filters);
       res.status(200).json(events);
     } catch (err) {

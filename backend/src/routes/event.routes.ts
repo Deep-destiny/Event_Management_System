@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { EventController } from '../controllers/event.controller';
 import { authenticate } from '../middleware/authenticate';
 import { authorizeAdmin } from '../middleware/authorizeAdmin';
-import { validateBody } from '../middleware/validate';
+import { validateBody, validateQuery } from '../middleware/validate';
 
 const createEventSchema = z.object({
   code: z.string().trim().min(1, 'Event code is required').max(40),
@@ -17,6 +17,34 @@ const createEventSchema = z.object({
 
 const updateEventSchema = createEventSchema.partial();
 
+const optionalDate = z
+  .string()
+  .trim()
+  .optional()
+  .transform((val) => (val ? new Date(val) : undefined))
+  .refine((d) => d === undefined || !Number.isNaN(d.getTime()), {
+    message: 'Invalid date query parameter',
+  });
+
+const optionalPrice = z
+  .string()
+  .trim()
+  .optional()
+  .transform((val) => (val !== undefined && val !== '' ? Number(val) : undefined))
+  .refine((n) => n === undefined || (Number.isFinite(n) && n >= 0), {
+    message: 'Price filter must be a non-negative number',
+  });
+
+const searchEventsQuerySchema = z.object({
+  name: z.string().trim().optional(),
+  venue: z.string().trim().optional(),
+  category: z.string().trim().optional(),
+  fromDate: optionalDate,
+  toDate: optionalDate,
+  minPrice: optionalPrice,
+  maxPrice: optionalPrice,
+});
+
 /** Creates the /api/events router. */
 export function createEventRouter(controller: EventController): Router {
   const router = Router();
@@ -25,7 +53,7 @@ export function createEventRouter(controller: EventController): Router {
 
   router.get('/', controller.list);
   // Define /search before /:id routes so Express does not treat "search" as an :id parameter.
-  router.get('/search', controller.search);
+  router.get('/search', validateQuery(searchEventsQuerySchema), controller.search);
   router.post('/', authorizeAdmin, validateBody(createEventSchema), controller.create);
   router.put('/:id', authorizeAdmin, validateBody(updateEventSchema), controller.update);
   router.delete('/:id', authorizeAdmin, controller.remove);
