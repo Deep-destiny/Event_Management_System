@@ -9,6 +9,7 @@ const config: Config = {
   collectCoverageFrom: [
     'src/**/*.ts',
     '!src/server.ts',
+    '!src/index.ts',
     '!src/scripts/**/*.ts',
   ],
   coverageDirectory: 'coverage',
