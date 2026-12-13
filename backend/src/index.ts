@@ -7,6 +7,9 @@ import { env } from './config/env';
 let connectPromise: Promise<void> | null = null;
 
 async function ensureDbConnected(): Promise<void> {
+  if (!process.env.MONGO_URI) {
+    throw new Error('MONGO_URI environment variable is not set.');
+  }
   if (mongoose.connection.readyState === 1) return;
   if (!connectPromise) {
     connectPromise = connectDatabase(env.MONGO_URI).catch((err) => {
