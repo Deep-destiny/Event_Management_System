@@ -2,6 +2,13 @@
 
 A full-stack **Event Ticket Booking System** engineered with **Test-Driven Development (TDD)** using Node.js, TypeScript, Express, MongoDB (Mongoose), React 19, Tailwind CSS, Jest, Supertest, and Vitest.
 
+## Live Demo (Vercel)
+
+- **Live App:** https://stagepass-event-booking-omega.vercel.app
+- **API Health Check:** https://stagepass-event-booking-omega.vercel.app/api/health
+
+> **Note:** The Vercel deployment serves both the built Vite SPA (`frontend/dist`) and the serverless Express API (`api/index.ts` -> `backend/src/index.ts`). To enable live database-backed auth, events, and bookings on Vercel, set `MONGO_URI` (e.g., MongoDB Atlas connection string) in **Vercel Project Settings -> Environment Variables** and redeploy.
+
 ## Highlights & Features
 
 - **Authentication & Role-Based Access Control**:
