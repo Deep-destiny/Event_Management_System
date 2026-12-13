@@ -3,10 +3,14 @@ import express, { Express } from 'express';
 import helmet from 'helmet';
 import { env } from './config/env';
 import { AuthController } from './controllers/auth.controller';
+import { EventController } from './controllers/event.controller';
 import { errorHandler } from './middleware/errorHandler';
+import { MongooseEventRepository } from './repositories/event.repository';
 import { MongooseUserRepository } from './repositories/user.repository';
 import { createAuthRouter } from './routes/auth.routes';
+import { createEventRouter } from './routes/event.routes';
 import { AuthService } from './services/auth.service';
+import { EventService } from './services/event.service';
 import { Clock, systemClock } from './utils/clock';
 
 export interface AppDependencies {
@@ -17,7 +21,6 @@ export interface AppDependencies {
 export function createApp(deps: AppDependencies = {}): Express {
   const app = express();
   const clock = deps.clock ?? systemClock;
-  void clock;
 
   app.use(helmet());
   app.use(cors());
@@ -31,6 +34,12 @@ export function createApp(deps: AppDependencies = {}): Express {
   const authService = new AuthService(userRepo, env.JWT_SECRET, env.JWT_EXPIRES_IN);
   const authController = new AuthController(authService);
   app.use('/api/auth', createAuthRouter(authController));
+
+  const eventRepo = new MongooseEventRepository();
+  const noopBookingCanceller = { cancelConfirmedByEventId: async () => 0 };
+  const eventService = new EventService(eventRepo, noopBookingCanceller, clock);
+  const eventController = new EventController(eventService);
+  app.use('/api/events', createEventRouter(eventController));
 
   app.use(errorHandler);
 
