@@ -105,3 +105,56 @@ describe('Events CRUD endpoints (integration)', () => {
     expect(delAgain.status).toBe(404);
   });
 });
+
+describe('Event ticket sales (integration)', () => {
+  const app = createApp();
+
+  beforeAll(async () => {
+    await connectTestDb();
+  });
+
+  afterEach(async () => {
+    await clearTestDb();
+  });
+
+  afterAll(async () => {
+    await closeTestDb();
+  });
+
+  it('GET /api/events reports ticketsSold from confirmed bookings and ignores cancelled ones', async () => {
+    const admin = await createTestUserWithToken({ role: 'admin' });
+    const user = await createTestUserWithToken({ role: 'user' });
+    const auth = { Authorization: `Bearer ${user.token}` };
+
+    const created = await Promise.all(
+      ['HOT-1', 'COLD-1'].map((code) =>
+        request(app)
+          .post('/api/events')
+          .set('Authorization', `Bearer ${admin.token}`)
+          .send(makeEventPayload({ code })),
+      ),
+    );
+    const [hotId, coldId] = created.map((res) => res.body.id as string);
+
+    await request(app).post(`/api/events/${hotId}/book`).set(auth).send({ tickets: 3 });
+    await request(app).post(`/api/events/${hotId}/book`).set(auth).send({ tickets: 2 });
+    const toCancel = await request(app)
+      .post(`/api/events/${coldId}/book`)
+      .set(auth)
+      .send({ tickets: 4 });
+    expect(toCancel.status).toBe(201);
+
+    const cancelRes = await request(app)
+      .post(`/api/bookings/${toCancel.body.id}/cancel`)
+      .set(auth);
+    expect(cancelRes.status).toBe(200);
+
+    const listRes = await request(app).get('/api/events').set(auth);
+    expect(listRes.status).toBe(200);
+
+    const soldByCode = Object.fromEntries(
+      listRes.body.map((e: { code: string; ticketsSold: number }) => [e.code, e.ticketsSold]),
+    );
+    expect(soldByCode).toEqual({ 'HOT-1': 5, 'COLD-1': 0 });
+  });
+});

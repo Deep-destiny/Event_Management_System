@@ -164,6 +164,36 @@ describe('EventService CRUD (unit)', () => {
     );
   });
 
+  it('attaches ticketsSold from confirmed bookings to upcoming events, defaulting to 0', async () => {
+    const repo = makeMockRepo();
+    const base = {
+      venue: 'Hall A',
+      category: 'concert',
+      startsAt: new Date('2026-07-01T18:00:00.000Z'),
+      price: 40,
+      seatsAvailable: 10,
+      isDeleted: false,
+      createdAt: fixedNow,
+      updatedAt: fixedNow,
+    };
+    repo.findUpcoming.mockResolvedValue([
+      { id: 'evt-1', code: 'A-1', name: 'Alpha', ...base },
+      { id: 'evt-2', code: 'B-1', name: 'Beta', ...base },
+    ]);
+    const salesReader = {
+      sumConfirmedTicketsByEventIds: jest.fn().mockResolvedValue({ 'evt-1': 7 }),
+    };
+
+    const service = new EventService(repo, makeBookingRepo(), clock, salesReader);
+    const events = await service.listUpcomingEvents();
+
+    expect(salesReader.sumConfirmedTicketsByEventIds).toHaveBeenCalledWith(['evt-1', 'evt-2']);
+    expect(events.map((e) => [e.id, e.ticketsSold])).toEqual([
+      ['evt-1', 7],
+      ['evt-2', 0],
+    ]);
+  });
+
   it('soft-deletes an existing event and throws NotFoundError if missing', async () => {
     const repo = makeMockRepo();
     const bookingRepo = makeBookingRepo();
