@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { BookingController } from '../controllers/booking.controller';
 import { EventController } from '../controllers/event.controller';
 import { authenticate } from '../middleware/authenticate';
 import { authorizeAdmin } from '../middleware/authorizeAdmin';
@@ -16,6 +17,13 @@ const createEventSchema = z.object({
 });
 
 const updateEventSchema = createEventSchema.partial();
+
+const bookTicketsSchema = z.object({
+  tickets: z
+    .number({ invalid_type_error: 'tickets must be a number' })
+    .int('tickets must be a whole number')
+    .min(1, 'tickets must be at least 1'),
+});
 
 const optionalDate = z
   .string()
@@ -46,7 +54,10 @@ const searchEventsQuerySchema = z.object({
 });
 
 /** Creates the /api/events router. */
-export function createEventRouter(controller: EventController): Router {
+export function createEventRouter(
+  controller: EventController,
+  bookingController: BookingController,
+): Router {
   const router = Router();
 
   router.use(authenticate);
@@ -57,6 +68,7 @@ export function createEventRouter(controller: EventController): Router {
   router.post('/', authorizeAdmin, validateBody(createEventSchema), controller.create);
   router.put('/:id', authorizeAdmin, validateBody(updateEventSchema), controller.update);
   router.delete('/:id', authorizeAdmin, controller.remove);
+  router.post('/:id/book', validateBody(bookTicketsSchema), bookingController.book);
 
   return router;
 }
